@@ -49,7 +49,7 @@ const Header = () => {
           />
         </motion.button>
 
-        {/* Circular Menu Toggle with Rotating Icon */}
+        {}
         <motion.button
           whileHover={{ scale: 1.1, rotate: 90 }}
           whileTap={{ scale: 0.9 }}

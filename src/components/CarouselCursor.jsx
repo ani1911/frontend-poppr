@@ -5,6 +5,7 @@ const CarouselCursor = ({ isHovering }) => {
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
 
+
   const springConfig = { damping: 25, stiffness: 150 };
   const x = useSpring(cursorX, springConfig);
   const y = useSpring(cursorY, springConfig);

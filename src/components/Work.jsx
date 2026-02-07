@@ -1,56 +1,64 @@
-import React, { useState, useEffect } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import React, { useState, useEffect, useRef } from "react";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  useMotionValueEvent,
+} from "framer-motion";
 
 const projects = [
   {
     id: 1,
-    title: "Film Secession",
-    desc: "Independent virtual museum platform for cinema lovers",
-    tags: "Web • 3D",
-    img: "/assets/general/40207/OG.jpg",
-    theme: "turquoise",
-  },
-  {
-    id: 2,
-    title: "Six Million Voices",
-    desc: "Bringing live-guided immersive virtual tours to a global audience",
-    tags: "Web • 360° photography",
-    img: "/assets/general/Frame-04.jpg",
-    theme: "purple",
-  },
-  {
-    id: 3,
     title: "Puratos",
     desc: "The Sourdough Library in an immersive 3D-experience",
     tags: "Web • 3D",
-    img: "/assets/general/17456/Screenshot.jpg",
+    img: "https://www.poppr.be/assets/general/_jpgTransform/Screenshot-2022-07-20-at-11.55.21.jpg",
     theme: "yellow",
   },
   {
-    id: 4,
+    id: 2,
     title: "Orsi Academy",
     desc: "Immersive video training platform for surgeons",
     tags: "Web",
-    img: "/assets/general/36234/Screenshot.jpg",
+    img: "https://www.poppr.be/assets/general/_jpgTransform/Screenshot-2023-06-20-at-15.26.52.jpg",
     theme: "turquoise",
+  },
+  {
+    id: 3,
+    title: "Stad Sint-Niklaas",
+    desc: "Highlighting urban redevelopment in virtual reality",
+    tags: "Web • 360° • 3D",
+    img: "https://www.poppr.be/assets/general/_jpgTransform/Screenshot-2022-11-14-at-11.59.21.jpg",
+    theme: "purple",
+  },
+  {
+    id: 4,
+    title: "Versele-Laga",
+    desc: "A purrfect immersive experience for felines",
+    tags: "Web • 3D",
+    img: "https://www.poppr.be/assets/general/_jpgTransform/Screenshot-2022-05-12-at-12.41.03.jpg",
+    theme: "yellow",
   },
   {
     id: 5,
     title: "IKO",
     desc: "Building brand loyalty through online design tool",
     tags: "Web • 3D",
-    img: "/assets/general/6090/iko-design-center.jpg",
+    img: "https://www.poppr.be/assets/general/_jpgTransform/iko-design-center.jpg",
     theme: "purple",
   },
   {
     id: 6,
     title: "Mpact",
     desc: "Seeing double: transforming Taxistop into Mpact",
-    tags: "Web • Augmented reality • 3D",
-    img: "/assets/general/2214/Screen-Shot.jpg",
-    theme: "yellow",
+    tags: "Web • AR • 3D",
+    img: "https://www.poppr.be/assets/general/_jpgTransform/Screen-Shot-2021-07-01-at-13.49.03.jpg",
+    theme: "turquoise",
   },
 ];
+
+const SLIDER_ITEMS = [...projects, ...projects, ...projects, ...projects];
 
 const CarouselCursor = ({ isHovering }) => {
   const cursorX = useMotionValue(-100);
@@ -76,32 +84,102 @@ const CarouselCursor = ({ isHovering }) => {
         scale: isHovering ? 1 : 0,
         opacity: isHovering ? 1 : 0,
       }}
-      className="fixed w-24 h-24 bg-white rounded-full z-[150] pointer-events-none flex items-center justify-center text-black text-[10px] font-bold uppercase text-center leading-tight tracking-widest shadow-xl"
+      className="fixed w-24 h-24 bg-[#A374FF] rounded-full z-[150] pointer-events-none flex items-center justify-center text-white text-[10px] font-bold uppercase text-center leading-tight tracking-widest shadow-xl"
     >
       Drag <br /> or Click
     </motion.div>
   );
 };
 
-const Work = () => {
-  const [isHovering, setIsHovering] = useState(false);
-  const x = useMotionValue(0);
-
-  const rotateY = useTransform(x, [-1000, 1000], [-180, 180]);
-
-  const handleMouseMove = (e) => {
-    const { width, height } = e.currentTarget.getBoundingClientRect();
-    const mouseX = e.clientX / width - 0.5;
-    const mouseY = e.clientY / height - 0.5;
-    x.set(mouseX);
-    y.set(mouseY);
-  };
+const ProjectCard = ({ item, x }) => {
+  const imageX = useTransform(x, [0, -1000], [0, 150]);
 
   return (
-    <section className="relative min-h-screen bg-[#0d0d0d] py-32 overflow-hidden selection:bg-purple-500">
+    <motion.div
+      className="relative min-w-[400px] md:min-w-[600px] aspect-[4/3] rounded-[32px] overflow-hidden group border border-white/5 bg-[#1a1a1a]"
+      whileHover={{ scale: 0.98 }}
+      transition={{ duration: 0.5 }}
+    >
+      {/* 1. Parallax Image Layer */}
+      <div className="absolute inset-0 w-full h-full overflow-hidden z-0">
+        <motion.div
+          className="w-[120%] h-full absolute left-[-10%]"
+          style={{ x: imageX }}
+        >
+          <img
+            src={item.img}
+            alt={item.title}
+            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          />
+        </motion.div>
+      </div>
+
+      <div className="absolute inset-0 bg-[#1D1D1F] z-10 opacity-0 group-hover:opacity-95 transition-opacity duration-500" />
+
+      <div className="absolute inset-0 z-20 p-8 md:p-12 flex flex-col justify-end translate-y-8 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 ease-out">
+        <p
+          className="mb-4 font-normal text-[#FAFAF6]"
+          style={{
+            fontSize: "max(12px, 1.11vw)",
+            fontSmoothing: "antialiased",
+          }}
+        >
+          {item.desc}
+        </p>
+
+        <h4 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white mb-6 leading-none">
+          {item.title}
+        </h4>
+
+        <div className="flex gap-2">
+          <span
+            className={`px-4 py-2 border rounded-full text-[9px] uppercase font-black tracking-[0.2em] backdrop-blur-md
+            ${
+              item.theme === "turquoise"
+                ? "border-[#00ffd5]/50 text-[#00ffd5]"
+                : item.theme === "purple"
+                  ? "border-[#A374FF]/50 text-[#A374FF]"
+                  : "border-[#ffcc66]/50 text-[#ffcc66]"
+            }`}
+          >
+            {item.tags}
+          </span>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+const Work = () => {
+  const [isHovering, setIsHovering] = useState(false);
+  const containerRef = useRef(null);
+  const contentRef = useRef(null);
+  const x = useMotionValue(0);
+  const [contentWidth, setContentWidth] = useState(0);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      const totalWidth = contentRef.current.scrollWidth;
+      setContentWidth(totalWidth / 4);
+    }
+  }, []);
+
+  useMotionValueEvent(x, "change", (latest) => {
+    if (contentWidth > 0) {
+      if (latest <= -contentWidth * 2) {
+        x.set(latest + contentWidth);
+      } else if (latest > -contentWidth) {
+        x.set(latest - contentWidth);
+      }
+    }
+  });
+
+  return (
+    <section className="relative min-h-screen bg-[#0d0d0d] pt-55 pb-32 overflow-hidden">
       <CarouselCursor isHovering={isHovering} />
 
-      <div className="container mx-auto px-8 mb-24">
+      {/* Header */}
+      <div className="container mx-auto px-8 mb-16 md:mb-24">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
           <div className="md:col-start-4 md:col-span-2">
             <motion.h3
@@ -129,75 +207,57 @@ const Work = () => {
         </div>
       </div>
 
+      {/* Infinite Slider */}
       <div
+        ref={containerRef}
         onMouseEnter={() => setIsHovering(true)}
         onMouseLeave={() => setIsHovering(false)}
-        className="relative h-[700px] w-full flex items-center justify-center cursor-none"
+        className="relative w-full cursor-none overflow-hidden"
       >
         <motion.div
+          ref={contentRef}
           drag="x"
-          dragConstraints={{ left: -2000, right: 2000 }}
-          style={{
-            rotateY,
-            transformStyle: "preserve-3d",
-            perspective: "2000px",
-            rotateZ: "6deg",
-          }}
-          className="relative w-full h-full flex items-center justify-center"
+          dragElastic={0.05}
+          style={{ x }}
+          initial={{ x: -1000 }}
+          className="flex gap-8 md:gap-12 w-max px-8 md:px-[15vw] pb-20"
         >
-          {projects.map((item, index) => {
-            const angle = index * -60;
-            return (
-              <motion.div
-                key={item.id}
-                style={{
-                  transform: `rotateY(${angle}deg) translateZ(800px)`,
-                  transformStyle: "preserve-3d",
-                }}
-                className="absolute w-[320px] md:w-[500px] aspect-[4/3] bg-[#1a1a1a] rounded-[32px] overflow-hidden group shadow-2xl border border-white/5"
-              >
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent z-10 opacity-80 group-hover:opacity-100 transition-opacity" />
-
-                <img
-                  src={item.img}
-                  alt={item.title}
-                  className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-110"
-                />
-
-                <div className="absolute bottom-0 left-0 p-10 z-20 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                  <p className="text-xs text-gray-400 mb-2 font-medium opacity-0 group-hover:opacity-100 transition-all delay-100">
-                    {item.desc}
-                  </p>
-                  <h4 className="text-4xl font-black uppercase tracking-tighter text-white mb-4">
-                    {item.title}
-                  </h4>
-                  <div className="flex gap-2">
-                    <span className="px-4 py-1.5 border border-white/10 rounded-full text-[9px] uppercase font-black tracking-[0.2em] bg-white/5 backdrop-blur-md text-gray-300">
-                      {item.tags}
-                    </span>
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
+          {SLIDER_ITEMS.map((item, index) => (
+            <ProjectCard key={`${item.id}-${index}`} item={item} x={x} />
+          ))}
         </motion.div>
       </div>
 
-      <div className="flex justify-center mt-12">
+    
+      <div className="flex justify-start -mt-1 container mx-auto px-3 relative z-20">
         <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          className="group relative px-12 py-5 rounded-full border border-white/20 overflow-hidden"
+          className="group relative px-12 py-5 rounded-full overflow-hidden bg-transparent"
         >
-          <span className="relative z-10 text-white font-bold uppercase text-[10px] tracking-[0.3em] group-hover:text-black transition-colors duration-300">
-            Discover more of our work
-          </span>
-          <motion.div
-            initial={{ y: "100%" }}
-            whileHover={{ y: 0 }}
-            transition={{ duration: 0.4, ease: "circOut" }}
-            className="absolute inset-0 bg-white"
-          />
+       
+          <div className="absolute inset-0 rounded-full p-[2px]">
+           
+            <div className="absolute inset-[-100%] bg-[conic-gradient(from_0deg,#A374FF,#00ffd5,#ffcc66,#A374FF)] opacity-0 group-hover:opacity-100 group-hover:animate-[spin_2s_linear_infinite]" />
+
+           
+            <div className="absolute inset-0 rounded-full border border-white/20 group-hover:border-transparent transition-colors duration-300" />
+
+           
+            <div className="absolute inset-[2px] bg-[#0d0d0d] rounded-full z-0" />
+          </div>
+
+        
+          <div className="relative z-10 overflow-hidden h-5 flex flex-col items-center justify-center">
+    
+            <span className="block text-white font-bold  text-[10px] tracking-[0.3em] transition-transform duration-500 group-hover:-translate-y-[150%]">
+              Discover more of our work
+            </span>
+         
+            <span className="absolute top-full block text-white font-bold  text-[10px] tracking-[0.3em] transition-transform duration-500 group-hover:-translate-y-[150%]">
+              Discover more of our work
+            </span>
+          </div>
         </motion.button>
       </div>
     </section>
