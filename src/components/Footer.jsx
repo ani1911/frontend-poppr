@@ -1,12 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
-import {
-  Facebook,
-  Linkedin,
-  Instagram,
-  Youtube,
-  ArrowRight,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { socialLinks, footerLinks } from "../constants";
 
 const Footer = () => {
   return (
@@ -90,15 +85,14 @@ const Footer = () => {
           <div className="footer-bottom border-t border-black/10 pt-10 flex flex-col lg:flex-row justify-between items-center gap-10">
             <div className="footer-nav">
               <ul className="flex flex-wrap justify-center lg:justify-start gap-6 text-[11px] uppercase font-bold tracking-widest opacity-50">
-                <li className="hover:opacity-100 cursor-pointer transition-opacity">
-                  Privacy policy
-                </li>
-                <li className="hover:opacity-100 cursor-pointer transition-opacity">
-                  Disclaimer
-                </li>
-                <li className="hover:opacity-100 cursor-pointer transition-opacity">
-                  Terms and conditions
-                </li>
+                {footerLinks.map((link, index) => (
+                  <li
+                    key={index}
+                    className="hover:opacity-100 cursor-pointer transition-opacity"
+                  >
+                    {link}
+                  </li>
+                ))}
                 <li className="cursor-default">BE1017 327 189</li>
               </ul>
             </div>
@@ -108,7 +102,7 @@ const Footer = () => {
                 See what we're up to
               </span>
               <ul className="flex gap-4">
-                {[Facebook, Linkedin, Instagram, Youtube].map((Icon, i) => (
+                {socialLinks.map((Icon, i) => (
                   <li key={i}>
                     <motion.a
                       href="#"

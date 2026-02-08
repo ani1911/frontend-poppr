@@ -6,7 +6,7 @@ const PreFooter = () => {
     <section className="relative bg-[#0d0d0d] py-55 overflow-hidden">
       <div className="container mx-auto px-10">
         <div className="relative max-w-fit mx-auto">
-      
+
           <motion.h2
             initial={{ y: 50, opacity: 0 }}
             whileInView={{ y: 0, opacity: 1 }}
@@ -17,7 +17,7 @@ const PreFooter = () => {
 
             <div className="flex flex-col items-start md:-ml-25">
               <span className="block">great work</span>
-             
+
               <span className="block md:ml-40">together</span>
             </div>
           </motion.h2>
