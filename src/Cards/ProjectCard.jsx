@@ -1,49 +1,81 @@
 import { motion, useTransform } from "framer-motion";
 
-const ProjectCard = ({ item, x }) => {
-  const imageX = useTransform(x, [0, -1000], [0, 100]);
+const ProjectCard = ({ item, x, index }) => {
+  // Adjusted for the new wider/taller card size
+  const CARD_WIDTH = 600;
+  const startRange = -(index + 1) * CARD_WIDTH;
+  const endRange = -(index - 1) * CARD_WIDTH;
+
+  // Parallax: Move the inner image opposite to the drag direction.
+  const imageX = useTransform(x, [startRange, endRange], ["-15%", "15%"]);
 
   return (
     <motion.div
-      className="relative min-w-[85vw] sm:min-w-[400px] md:min-w-[600px] aspect-[4/5] sm:aspect-[4/3] rounded-[24px] md:rounded-[32px] overflow-hidden group border border-white/5 bg-[#1a1a1a]"
+      // 1. DIMENSIONS:
+      //    - Mobile: w-[85vw] (Standard mobile width)
+      //    - Desktop: md:w-[35rem] (Increased width to ~560px)
+      //    - Aspect Ratio: aspect-[4/3] (Much taller than before, classic photo shape)
+      className="relative w-[85vw] md:w-[30rem] aspect-[4/3] rounded-[30px] overflow-hidden bg-[#1D1D1F] select-none shadow-2xl border border-white/10"
       whileHover={{ scale: 0.98 }}
-      transition={{ duration: 0.5 }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
     >
-      <div className="absolute inset-0 w-full h-full overflow-hidden z-0">
-        <motion.div
-          className="w-[130%] h-full absolute left-[-15%]"
-          style={{ x: imageX }}
-        >
-          <img
-            src={item.img}
-            alt={item.title}
-            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-          />
-        </motion.div>
-      </div>
+      {/* 2. OVERSIZED IMAGE WRAPPER (No Black Space):
+          - -left/right-24: Huge horizontal overlap to prevent black bars during parallax.
+          - -top/bottom-12: Vertical overlap to ensure coverage. 
+      */}
+      <motion.div
+        className="absolute -top-12 -bottom-12 -left-24 -right-24"
+        style={{ x: imageX }}
+      >
+        <img
+          src={item.img}
+          alt={item.title}
+          className="w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-700"
+          draggable="false"
+        />
 
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent md:bg-[#1D1D1F] z-10 opacity-100 md:opacity-0 md:group-hover:opacity-95 transition-opacity duration-500" />
+        {/* Full gradient overlay to ensure text is readable on any image */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-90" />
+      </motion.div>
 
-      <div className="absolute inset-0 z-20 p-6 md:p-12 flex flex-col justify-end md:translate-y-8 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 transition-all duration-500 ease-out">
-        <p className="mb-2 md:mb-4 font-normal text-white/80 md:text-[#FAFAF6] text-xs sm:text-sm md:text-[min(12px,1.11vw)]">
+      {/* 3. TEXT CONTENT */}
+      <div className="absolute inset-0 p-8 flex flex-col justify-end z-20 pointer-events-none">
+        {/* Description */}
+        <p className="text-white/80 text-sm font-medium leading-relaxed mb-3 line-clamp-2 drop-shadow-md">
           {item.desc}
         </p>
 
-        <h4 className="text-2xl sm:text-3xl md:text-5xl font-black uppercase tracking-tighter text-white mb-4 md:mb-6 leading-none">
+        {/* Title */}
+        <h3 className="text-3xl md:text-4xl font-black text-white tracking-tight mb-4 uppercase drop-shadow-lg">
           {item.title}
-        </h4>
+        </h3>
 
-        <div className="flex gap-2">
-          <span
-            className={`px-3 py-1.5 md:px-4 md:py-2 border rounded-full text-[8px] md:text-[9px] uppercase font-black tracking-[0.2em] backdrop-blur-md
-            ${item.theme === "turquoise"
-                ? "border-[#00ffd5]/50 text-[#00ffd5]"
+        {/* Tags */}
+        <div className="flex items-center gap-3">
+          <div
+            className={`h-[3px] w-6 rounded-full
+            ${
+              item.theme === "turquoise"
+                ? "bg-[#00ffd5]"
                 : item.theme === "purple"
-                  ? "border-[#A374FF]/50 text-[#A374FF]"
-                  : "border-[#ffcc66]/50 text-[#ffcc66]"
-              }`}
+                  ? "bg-[#A374FF]"
+                  : "bg-[#ffcc66]"
+            }
+           `}
+          />
+          <span
+            className={`
+            uppercase text-[10px] md:text-xs font-bold tracking-[0.2em] 
+            ${
+              item.theme === "turquoise"
+                ? "text-[#00ffd5]"
+                : item.theme === "purple"
+                  ? "text-[#A374FF]"
+                  : "text-[#ffcc66]"
+            }
+          `}
           >
-            {item.tags}
+            {item.tags || "WEB • 3D"}
           </span>
         </div>
       </div>

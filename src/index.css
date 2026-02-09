@@ -1,1 +1,24 @@
 @import "tailwindcss";
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+[data-scroll-section] {
+  position: relative;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.perspective-\[2000px\] {
+  perspective: 2000px;
+}

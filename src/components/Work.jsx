@@ -3,12 +3,13 @@ import {
   motion,
   useMotionValue,
   useSpring,
+  useScroll,
   useTransform,
   useMotionValueEvent,
 } from "framer-motion";
 
+import { sectionReveal } from "../lib/sectionReveal";
 import ProjectCard from "../Cards/ProjectCard";
-
 import { projects } from "../constants";
 
 const SLIDER_ITEMS = [...projects, ...projects, ...projects, ...projects];
@@ -22,7 +23,6 @@ const CarouselCursor = ({ isHovering }) => {
   const y = useSpring(cursorY, springConfig);
 
   useEffect(() => {
-    // Detect touch device to hide custom cursor
     setIsMobile(window.matchMedia("(pointer: coarse)").matches);
 
     const moveCursor = (e) => {
@@ -43,7 +43,7 @@ const CarouselCursor = ({ isHovering }) => {
         scale: isHovering ? 1 : 0,
         opacity: isHovering ? 1 : 0,
       }}
-      className="fixed w-24 h-24 bg-[#A374FF] rounded-full z-[150] pointer-events-none flex items-center justify-center text-white text-[10px] font-bold text-center leading-tight tracking-widest shadow-xl"
+      className="fixed w-24 h-24 bg-[#A374FF] rounded-full z-[150] pointer-events-none flex items-center justify-center text-white text-[10px] font-bold text-center leading-tight tracking-widest shadow-xl hidden md:flex"
     >
       Drag <br /> or Click
     </motion.div>
@@ -54,8 +54,24 @@ const Work = () => {
   const [isHovering, setIsHovering] = useState(false);
   const containerRef = useRef(null);
   const contentRef = useRef(null);
+
+  // 1. Drag Logic
   const x = useMotionValue(0);
   const [contentWidth, setContentWidth] = useState(0);
+
+  // 2. Scroll Logic (Subtle Assist)
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start end", "end start"],
+  });
+
+  // Moves the slider slightly as you scroll down
+  const scrollX = useTransform(scrollYProgress, [0, 1], ["20%", "-20%"]);
+  const smoothScrollX = useSpring(scrollX, { damping: 50, stiffness: 400 });
+
+  useEffect(() => {
+    sectionReveal(".reveal");
+  }, []);
 
   useEffect(() => {
     if (contentRef.current) {
@@ -64,6 +80,7 @@ const Work = () => {
     }
   }, [SLIDER_ITEMS.length]);
 
+  // Infinite Loop Logic
   useMotionValueEvent(x, "change", (latest) => {
     if (contentWidth > 0) {
       if (latest <= -contentWidth * 2) {
@@ -75,10 +92,10 @@ const Work = () => {
   });
 
   return (
-    <section className="relative min-h-screen bg-[#0d0d0d] pt-24 md:pt-32 pb-24 md:pb-32 overflow-hidden">
+    <section className="reveal relative bg-[#0d0d0d] overflow-hidden min-h-screen py-20 md:py-32">
       <CarouselCursor isHovering={isHovering} />
 
-      <div className="container mx-auto px-6 md:px-8 mb-12 md:mb-24">
+      <div className="container mx-auto px-6 md:px-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-12">
           <div className="md:col-start-4 md:col-span-2">
             <motion.h3
@@ -109,24 +126,34 @@ const Work = () => {
         ref={containerRef}
         onMouseEnter={() => setIsHovering(true)}
         onMouseLeave={() => setIsHovering(false)}
-        className="relative w-full md:cursor-none overflow-hidden"
+        className="relative w-full md:cursor-none overflow-visible rotate-6 scale-105 origin-center mt-32 md:mt-48"
       >
-        <motion.div
-          ref={contentRef}
-          drag="x"
-          dragConstraints={containerRef}
-          dragElastic={0.1}
-          style={{ x }}
-          initial={{ x: -1000 }}
-          className="flex gap-6 md:gap-12 w-max px-6 md:px-[15vw] pb-16 md:pb-20"
-        >
-          {SLIDER_ITEMS.map((item, index) => (
-            <ProjectCard key={`${item.id}-${index}`} item={item} x={x} />
-          ))}
+        <motion.div style={{ x: smoothScrollX }}>
+          <motion.div
+            ref={contentRef}
+            drag="x"
+            // FIXED: Removed dragConstraints to prevent lag/resistance
+            dragElastic={0.1}
+            // Added momentum settings for smoother "throw" feel
+            dragMomentum={true}
+            dragTransition={{ power: 0.2, timeConstant: 200 }}
+            style={{ x }}
+            initial={{ x: -1000 }}
+            className="flex gap-8 md:gap-12 w-max px-6 md:px-[15vw] pb-16 md:pb-20"
+          >
+            {SLIDER_ITEMS.map((item, index) => (
+              <ProjectCard
+                key={`${item.id}-${index}`}
+                item={item}
+                x={x}
+                index={index}
+              />
+            ))}
+          </motion.div>
         </motion.div>
       </div>
 
-      <div className="flex justify-center md:justify-start container mx-auto px-6 relative z-20">
+      <div className="flex justify-center md:justify-start container mx-auto px-6 relative z-20 mt-12 md:mt-24">
         <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}

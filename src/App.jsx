@@ -9,15 +9,30 @@ import Footer from "./components/Footer";
 
 function App() {
   return (
-    <div className="relative bg-[#0d0d0d] min-h-screen w-full overflow-x-hidden">
+    <div className="bg-[#0d0d0d] overflow-x-hidden">
       <SpotlightCursor />
 
       <Header />
-      <Hero />
-      <Work />
-      <Insights />
-      <PreFooter />
-      <Footer />
+
+      <div data-scroll-section>
+        <Hero />
+      </div>
+
+      <div data-scroll-section>
+        <Work />
+      </div>
+
+      <div data-scroll-section>
+        <Insights />
+      </div>
+
+      <div data-scroll-section>
+        <PreFooter />
+      </div>
+
+      <div data-scroll-section>
+        <Footer />
+      </div>
     </div>
   );
 }

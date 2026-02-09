@@ -1,9 +1,14 @@
 import React from "react";
+import { useEffect } from "react";
 import { motion } from "framer-motion";
-
+import { sectionReveal } from "../lib/sectionReveal";
 const PreFooter = () => {
+      useEffect(() => {
+  sectionReveal(".reveal");
+}, []);
   return (
-    <section className="relative bg-[#0d0d0d] py-55 overflow-hidden">
+
+    <section className="reveal relative bg-[#0d0d0d] py-55 overflow-hidden">
       <div className="container mx-auto px-10">
         <div className="relative max-w-fit mx-auto">
 
